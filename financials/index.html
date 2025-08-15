@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Financial Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-chart-line"></i> Financials</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-module="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-module="disbursement">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Disbursement</span>
+                </li>
+                <li class="nav-item" data-module="budget">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Budget Management</span>
+                </li>
+                <li class="nav-item" data-module="collection">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span>Collection</span>
+                </li>
+                <li class="nav-item" data-module="ledger">
+                    <i class="fas fa-book"></i>
+                    <span>General Ledger</span>
+                </li>
+                <li class="nav-item" data-module="accounts">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Accounts Payable/Receivable</span>
+                </li>
+                <li class="nav-item" data-module="reports">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="breadcrumb">
+                    <span id="current-module">Dashboard</span>
+                </div>
+                <div class="user-info">
+                    <span class="date" id="current-date"></span>
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Module -->
+            <div id="dashboard" class="module-content active">
+                <div class="dashboard-grid">
+                    <div class="card summary-card">
+                        <div class="card-header">
+                            <h3>Financial Overview</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="metric">
+                                <span class="metric-value" id="total-revenue">$125,450</span>
+                                <span class="metric-label">Total Revenue</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value" id="total-expenses">$89,230</span>
+                                <span class="metric-label">Total Expenses</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value" id="net-profit">$36,220</span>
+                                <span class="metric-label">Net Profit</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Monthly Performance</h3>
+                        </div>
+                        <div class="card-content">
+                            <canvas id="monthlyChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card alert-card">
+                        <div class="card-header">
+                            <h3>Budget Alerts</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="alert-item warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>HR Department approaching budget limit (85%)</span>
+                            </div>
+                            <div class="alert-item info">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Logistics budget under control (45%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card recent-card">
+                        <div class="card-header">
+                            <h3>Recent Transactions</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="transaction-item">
+                                <span class="transaction-type credit">+$2,450</span>
+                                <span class="transaction-desc">Room 302 Payment</span>
+                                <span class="transaction-date">Today</span>
+                            </div>
+                            <div class="transaction-item">
+                                <span class="transaction-type debit">-$1,200</span>
+                                <span class="transaction-desc">Vendor Payment</span>
+                                <span class="transaction-date">Yesterday</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disbursement Module -->
+            <div id="disbursement" class="module-content">
+                <div class="module-header">
+                    <h2>Disbursement Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('payment-modal')">
+                        <i class="fas fa-plus"></i> New Payment
+                    </button>
+                </div>
+                
+                <div class="filters">
+                    <select id="payment-status-filter">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="paid">Paid</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <input type="text" id="vendor-search" placeholder="Search vendors...">
+                    <button class="btn btn-secondary">Filter</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Vendor/Recipient</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="disbursement-table-body">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Budget Management Module -->
+            <div id="budget" class="module-content">
+                <div class="module-header">
+                    <h2>Budget Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('budget-modal')">
+                        <i class="fas fa-plus"></i> New Budget
+                    </button>
+                </div>
+
+                <div class="budget-overview">
+                    <div class="budget-card">
+                        <h3>HR Department</h3>
+                        <div class="budget-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 85%"></div>
+                            </div>
+                            <span class="budget-text">$85,000 / $100,000</span>
+                        </div>
+                        <span class="budget-percentage">85%</span>
+                    </div>
+
+                    <div class="budget-card">
+                        <h3>Logistics</h3>
+                        <div class="budget-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 45%"></div>
+                            </div>
+                            <span class="budget-text">$45,000 / $100,000</span>
+                        </div>
+                        <span class="budget-percentage">45%</span>
+                    </div>
+
+                    <div class="budget-card">
+                        <h3>Core Hotel</h3>
+                        <div class="budget-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 72%"></div>
+                            </div>
+                            <span class="budget-text">$72,000 / $100,000</span>
+                        </div>
+                        <span class="budget-percentage">72%</span>
+                    </div>
+                </div>
+
+                <div class="budget-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Allocated Budget</th>
+                                <th>Spent</th>
+                                <th>Remaining</th>
+                                <th>Utilization</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budget-table-body">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Collection Module -->
+            <div id="collection" class="module-content">
+                <div class="module-header">
+                    <h2>Collection Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('collection-modal')">
+                        <i class="fas fa-plus"></i> New Collection
+                    </button>
+                </div>
+
+                <div class="collection-stats">
+                    <div class="stat-card">
+                        <h4>Total Receivables</h4>
+                        <span class="stat-value">$45,230</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Overdue</h4>
+                        <span class="stat-value overdue">$12,450</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>This Month</h4>
+                        <span class="stat-value">$28,900</span>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice ID</th>
+                                <th>Guest/Customer</th>
+                                <th>Amount</th>
+                                <th>Source</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="collection-table-body">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- General Ledger Module -->
+            <div id="ledger" class="module-content">
+                <div class="module-header">
+                    <h2>General Ledger</h2>
+                    <div class="ledger-controls">
+                        <button class="btn btn-secondary" onclick="exportLedger()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <button class="btn btn-primary" onclick="openModal('ledger-modal')">
+                            <i class="fas fa-plus"></i> Manual Entry
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ledger-filters">
+                    <input type="date" id="ledger-start-date">
+                    <input type="date" id="ledger-end-date">
+                    <select id="ledger-account-filter">
+                        <option value="">All Accounts</option>
+                        <option value="cash">Cash</option>
+                        <option value="accounts-receivable">Accounts Receivable</option>
+                        <option value="accounts-payable">Accounts Payable</option>
+                    </select>
+                    <button class="btn btn-secondary">Filter</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Account</th>
+                                <th>Debit</th>
+                                <th>Credit</th>
+                                <th>Balance</th>
+                                <th>Reference</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-table-body">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Accounts Payable/Receivable Module -->
+            <div id="accounts" class="module-content">
+                <div class="module-header">
+                    <h2>Accounts Payable & Receivable</h2>
+                </div>
+
+                <div class="accounts-tabs">
+                    <button class="tab-btn active" data-tab="payable">Accounts Payable</button>
+                    <button class="tab-btn" data-tab="receivable">Accounts Receivable</button>
+                </div>
+
+                <div id="payable-content" class="tab-content active">
+                    <div class="aging-summary">
+                        <h3>Aging Summary - Accounts Payable</h3>
+                        <div class="aging-grid">
+                            <div class="aging-item">
+                                <span class="aging-label">Current</span>
+                                <span class="aging-amount">$15,230</span>
+                            </div>
+                            <div class="aging-item">
+                                <span class="aging-label">30 Days</span>
+                                <span class="aging-amount">$8,450</span>
+                            </div>
+                            <div class="aging-item">
+                                <span class="aging-label">60 Days</span>
+                                <span class="aging-amount">$3,200</span>
+                            </div>
+                            <div class="aging-item">
+                                <span class="aging-label">90+ Days</span>
+                                <span class="aging-amount">$1,800</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>Invoice #</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Days Overdue</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payable-table-body">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="receivable-content" class="tab-content">
+                    <div class="aging-summary">
+                        <h3>Aging Summary - Accounts Receivable</h3>
+                        <div class="aging-grid">
+                            <div class="aging-item">
+                                <span class="aging-label">Current</span>
+                                <span class="aging-amount">$22,450</span>
+                            </div>
+                            <div class="aging-item">
+                                <span class="aging-label">30 Days</span>
+                                <span class="aging-amount">$12,800</span>
+                            </div>
+                            <div class="aging-item">
+                                <span class="aging-label">60 Days</span>
+                                <span class="aging-amount">$6,200</span>
+                            </div>
+                            <div class="aging-item">
+                                <span class="aging-label">90+ Days</span>
+                                <span class="aging-amount">$3,780</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Invoice #</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Days Overdue</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="receivable-table-body">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Module -->
+            <div id="reports" class="module-content">
+                <div class="module-header">
+                    <h2>Financial Reports</h2>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card" onclick="generateReport('income-statement')">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Income Statement</h3>
+                        <p>Revenue, expenses, and profit analysis</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('balance-sheet')">
+                        <i class="fas fa-balance-scale"></i>
+                        <h3>Balance Sheet</h3>
+                        <p>Assets, liabilities, and equity overview</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('cash-flow')">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h3>Cash Flow Statement</h3>
+                        <p>Operating, investing, and financing activities</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('aging-report')">
+                        <i class="fas fa-clock"></i>
+                        <h3>Aging Report</h3>
+                        <p>Accounts receivable and payable aging</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('budget-variance')">
+                        <i class="fas fa-chart-pie"></i>
+                        <h3>Budget Variance</h3>
+                        <p>Actual vs. budgeted performance</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('trial-balance')">
+                        <i class="fas fa-book"></i>
+                        <h3>Trial Balance</h3>
+                        <p>Account balances and verification</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Payment</h3>
+                <span class="close" onclick="closeModal('payment-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="payment-form">
+                    <div class="form-group">
+                        <label>Vendor/Recipient</label>
+                        <input type="text" id="payment-vendor" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="payment-amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Type</label>
+                        <select id="payment-type" required>
+                            <option value="">Select Type</option>
+                            <option value="vendor">Vendor Payment</option>
+                            <option value="employee">Employee Payment</option>
+                            <option value="supplier">Supplier Payment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="payment-due-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="payment-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('payment-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitPayment()">Submit Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="budget-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Budget</h3>
+                <span class="close" onclick="closeModal('budget-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="budget-form">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="budget-department" required>
+                            <option value="">Select Department</option>
+                            <option value="hr">HR Department</option>
+                            <option value="logistics">Logistics</option>
+                            <option value="core-hotel">Core Hotel</option>
+                            <option value="restaurant">Restaurant</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget Amount</label>
+                        <input type="number" id="budget-amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fiscal Year</label>
+                        <input type="number" id="budget-year" value="2024" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="budget-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('budget-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitBudget()">Create Budget</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="collection-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Collection</h3>
+                <span class="close" onclick="closeModal('collection-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="collection-form">
+                    <div class="form-group">
+                        <label>Customer/Guest</label>
+                        <input type="text" id="collection-customer" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="collection-amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Source</label>
+                        <select id="collection-source" required>
+                            <option value="">Select Source</option>
+                            <option value="hotel">Hotel Room</option>
+                            <option value="restaurant">Restaurant</option>
+                            <option value="services">Additional Services</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="collection-due-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="collection-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('collection-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitCollection()">Create Collection</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ledger-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Manual Ledger Entry</h3>
+                <span class="close" onclick="closeModal('ledger-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="ledger-form">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="ledger-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="ledger-description" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Account</label>
+                        <select id="ledger-account" required>
+                            <option value="">Select Account</option>
+                            <option value="cash">Cash</option>
+                            <option value="accounts-receivable">Accounts Receivable</option>
+                            <option value="accounts-payable">Accounts Payable</option>
+                            <option value="revenue">Revenue</option>
+                            <option value="expenses">Expenses</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Debit Amount</label>
+                        <input type="number" id="ledger-debit" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Credit Amount</label>
+                        <input type="number" id="ledger-credit" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Reference</label>
+                        <input type="text" id="ledger-reference">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('ledger-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitLedgerEntry()">Submit Entry</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
